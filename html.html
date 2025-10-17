@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷热饮品制造器 | 精准控温，一键即享</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0076D1',
+                        secondary: '#FF6B35',
+                        dark: '#0A0A0A',
+                        'dark-gray': '#121212',
+                        'medium-gray': '#1E1E1E',
+                        'light-gray': '#2D2D2D'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+            }
+            .bg-grid {
+                background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+                background-size: 30px 30px;
+            }
+            .card-hover {
+                transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            }
+            .card-hover:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.4), 0 8px 8px -5px rgba(0, 0, 0, 0.3);
+            }
+            .nav-blur {
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+            }
+            .btn-pop {
+                transition: all 0.3s ease;
+                position: relative;
+                overflow: hidden;
+            }
+            .btn-pop::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 0;
+                height: 0;
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 50%;
+                transform: translate(-50%, -50%);
+                transition: width 0.6s ease, height 0.6s ease;
+            }
+            .btn-pop:hover::after {
+                width: 300px;
+                height: 300px;
+            }
+            .glass-effect {
+                background: rgba(30, 30, 30, 0.7);
+                backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            .section-divider {
+                height: 4px;
+                width: 60px;
+                margin: 0 auto 2rem;
+            }
+            .chat-bubble-user {
+                background: rgba(0, 118, 209, 0.2);
+                border-radius: 18px 18px 4px 18px;
+            }
+            .chat-bubble-bot {
+                background: rgba(255, 107, 53, 0.2);
+                border-radius: 18px 18px 18px 4px;
+            }
+            .typing-indicator {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+            }
+            .typing-indicator span {
+                width: 8px;
+                height: 8px;
+                background-color: #ccc;
+                border-radius: 50%;
+                display: block;
+                animation: typing 1.4s infinite ease-in-out both;
+            }
+            .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+            .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+            @keyframes typing {
+                0%, 80%, 100% { transform: scale(0); }
+                40% { transform: scale(1); }
+            }
+            .faq-item {
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+            .faq-item:hover {
+                background-color: rgba(0, 118, 209, 0.1);
+            }
+            .upload-preview {
+                max-width: 100%;
+                max-height: 150px;
+                object-fit: contain;
+            }
+        }
+    </style>
+</head>
+<body class="bg-dark text-gray-300 font-sans antialiased">
+    <!-- 导航栏 -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 py-4">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2 group">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center transition-transform duration-500 group-hover:rotate-12 shadow-lg shadow-primary/20">
+                        <i class="fa fa-tint text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold text-white tracking-tight">冷热饮品制造器</span>
+                </div>
+                
+                <!-- 桌面端导航 -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#intro" class="text-gray-400 hover:text-white transition-colors duration-300 relative group">
+                        产品简介
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary to-secondary transition-all duration-300 group-hover:w-full"></span>
+                    </a>
+                    <a href="#technology" class="text-gray-400 hover:text-white transition-colors duration-300 relative group">
+                        核心技术
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary to-secondary transition-all duration-300 group-hover:w-full"></span>
+                    </a>
+                    <a href="#features" class="text-gray-400 hover:text-white transition-colors duration-300 relative group">
+                        产品特点
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary to-secondary transition-all duration-300 group-hover:w-full"></span>
+                    </a>
+                    <a href="#usage" class="text-gray-400 hover:text-white transition-colors duration-300 relative group">
+                        使用方法
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary to-secondary transition-all duration-300 group-hover:w-full"></span>
+                    </a>
+                    <a href="#contact" class="text-gray-400 hover:text-white transition-colors duration-300 relative group">
+                        联系我们
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary to-secondary transition-all duration-300 group-hover:w-full"></span>
+                    </a>
+                </div>
+                
+                <!-- 移动端菜单按钮 -->
+                <button id="menu-toggle" class="md:hidden text-white focus:outline-none">
+                    <i class="fa fa-bars text-xl transition-transform duration-300"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="md:hidden glass-effect absolute w-full left-0 top-full transform -translate-y-4 opacity-0 invisible transition-all duration-300 pointer-events-none">
+            <div class="container mx-auto px-4 py-4 flex flex-col space-y-4">
+                <a href="#intro" class="py-2 text-gray-400 hover:text-white transition-colors duration-300">产品简介</a>
+                <a href="#technology" class="py-2 text-gray-400 hover:text-white transition-colors duration-300">核心技术</a>
+                <a href="#features" class="py-2 text-gray-400 hover:text-white transition-colors duration-300">产品特点</a>
+                <a href="#usage" class="py-2 text-gray-400 hover:text-white transition-colors duration-300">使用方法</a>
+                <a href="#contact" class="py-2 text-gray-400 hover:text-white transition-colors duration-300">联系我们</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄区域 -->
+    <header class="pt-32 pb-20 md:pt-40 md:pb-32 bg-grid relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-dark-gray/50 to-dark pointer-events-none"></div>
+        
+        <div class="container mx-auto px-4 md:px-8 relative z-10">
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                <div class="lg:w-1/2 text-center lg:text-left max-w-xl">
+                    <div class="inline-block px-4 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
+                        创新饮品温度解决方案
+                    </div>
+                    <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-bold leading-tight text-white mb-6">
+                        重新定义<br>
+                        <span class="bg-gradient-to-r from-primary via-blue-400 to-secondary text-gradient">饮品温度</span>
+                        体验
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-400 mb-8 leading-relaxed max-w-lg mx-auto lg:mx-0">
+                        一款集制冷与制热功能于一体的创新设备，随时随地满足您对饮品温度的精准需求。
+                    </p>
+                    <div class="flex flex-wrap gap-4 justify-center lg:justify-start">
+                        <a href="#intro" class="bg-gradient-to-r from-primary to-primary/80 text-white px-8 py-3 rounded-lg font-medium shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 btn-pop">
+                            探索产品
+                        </a>
+                        <a href="#contact" class="bg-transparent border border-gray-700 text-gray-300 hover:border-primary hover:text-primary px-8 py-3 rounded-lg font-medium transition-all duration-300 btn-pop">
+                            联系我们
+                        </a>
+                    </div>
+                </div>
+                <div class="lg:w-1/2 flex justify-center">
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-2xl blur-3xl transform -rotate-6 scale-105"></div>
+                        <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/038086cd1f20400f91cf6f3993667789.jpg~tplv-a9rns2rl98-24:720:720.image?rcl=20251013183804EA7582557CCBA2E60E0C&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1760956685&x-signature=FRpVgWDn5bxz8JzZu3UAlp4e%2BaY%3D"
+                              alt="冷热饮品制造器产品展示"
+                              class="rounded-xl shadow-2xl max-w-full h-auto relative z-10">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 产品简介 -->
+    <section id="intro" class="py-20 bg-dark-gray relative">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">产品简介</h2>
+                <div class="section-divider bg-gradient-to-r from-primary to-secondary"></div>
+                <p class="text-gray-500 max-w-2xl mx-auto">冷热饮品制造器是一款革命性的饮品温度控制设备，将先进技术与便携设计完美结合</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-12 items-center">
+                <div class="lg:w-1/2">
+                    <div class="relative group overflow-hidden rounded-xl shadow-2xl">
+                        <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/efa6b0fa5f934c958643ac174c56944b.jpg~tplv-a9rns2rl98-24:720:720.image?rcl=20251013183804EA7582557CCBA2E60E0C&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1760956685&x-signature=GNFrkANnf%2BXtrfGQxvvMunJy1c8%3D"
+                              alt="冷热饮品制造器侧面图"
+                              class="rounded-xl w-full">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
+                            <div class="p-6">
+                                <p class="text-white font-medium">冷热饮品制造器 - 侧面视图</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:w-1/2">
+                    <p class="text-lg text-gray-400 mb-8 leading-relaxed">
+                        冷热饮品制造器是一款革命性的饮品温度控制设备，将先进的半导体制冷制热技术融入便携设计，为您提供即时的饮品温度解决方案。无论是需要快速冷却的冰爽饮品，还是恰到好处的温热饮品，都能一键满足。
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="glass-effect p-5 rounded-lg hover:border-primary/50 transition-all duration-300 card-hover">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mr-3">
+                                    <i class="fa fa-bolt text-primary"></i>
+                                </div>
+                                <h3 class="font-semibold text-white">电源参数</h3>
+                            </div>
+                            <p class="text-gray-500 text-sm">65W 24V 6A，配备240V转24V电源适配器</p>
+                        </div>
+                        <div class="glass-effect p-5 rounded-lg hover:border-primary/50 transition-all duration-300 card-hover">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mr-3">
+                                    <i class="fa fa-snowflake-o text-primary"></i>
+                                </div>
+                                <h3 class="font-semibold text-white">制冷性能</h3>
+                            </div>
+                            <p class="text-gray-500 text-sm">制冷片最低可达-20℃，可将饮品冷却至零下</p>
+                        </div>
+                        <div class="glass-effect p-5 rounded-lg hover:border-secondary/50 transition-all duration-300 card-hover">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center mr-3">
+                                    <i class="fa fa-fire text-secondary"></i>
+                                </div>
+                                <h3 class="font-semibold text-white">制热能力</h3>
+                            </div>
+                            <p class="text-gray-500 text-sm">三挡温度调节，最高可达55℃</p>
+                        </div>
+                        <div class="glass-effect p-5 rounded-lg hover:border-primary/50 transition-all duration-300 card-hover">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mr-3">
+                                    <i class="fa fa-copyright text-primary"></i>
+                                </div>
+                                <h3 class="font-semibold text-white">原创设计</h3>
+                            </div>
+                            <p class="text-gray-500 text-sm">林思成原创作品，2025年版权所有</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心技术 -->
+    <section id="technology" class="py-20 bg-dark relative">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">核心技术</h2>
+                <div class="section-divider bg-gradient-to-r from-primary to-secondary"></div>
+                <p class="text-gray-500 max-w-2xl mx-auto">采用行业领先技术，确保饮品温度控制精准高效</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-12 items-center">
+                <div class="lg:w-1/2">
+                    <p class="text-lg text-gray-400 mb-6 leading-relaxed">
+                        采用先进的半导体制冷技术，配合高效散热系统，实现快速温度调节。通过铜质传导杯体，确保温度均匀分布，为您提供稳定可靠的饮品温度控制体验。
+                    </p>
+                    <p class="text-lg text-gray-400 mb-8 leading-relaxed">
+                        制冷时，半导体元件产生的冷量通过铜杯传导至饮品；制热时，加热模块提供稳定热量，满足不同饮品温度需求。双风扇散热系统确保设备长时间稳定运行。
+                    </p>
+
+                    <div class="flex flex-wrap gap-4">
+                        <div class="glass-effect p-4 rounded-lg flex items-center card-hover">
+                            <i class="fa fa-microchip text-primary text-xl mr-3"></i>
+                            <span class="text-white">半导体制冷片</span>
+                        </div>
+                        <div class="glass-effect p-4 rounded-lg flex items-center card-hover">
+                            <i class="fa fa-fan text-primary text-xl mr-3"></i>
+                            <span class="text-white">双风扇散热</span>
+                        </div>
+                        <div class="glass-effect p-4 rounded-lg flex items-center card-hover">
+                            <i class="fa fa-tint text-primary text-xl mr-3"></i>
+                            <span class="text-white">铜质传导杯</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:w-1/2 grid grid-cols-1 gap-6">
+                    <div class="rounded-xl overflow-hidden shadow-xl border border-gray-800 card-hover">
+                        <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/b3f9d2b0f2104a8dba9fd2303299157a.png~tplv-a9rns2rl98-24:720:720.image?rcl=20251013183804EA7582557CCBA2E60E0C&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1760956685&x-signature=5U4Wm2CwyeeUSm56p0tpBJFsNZI%3D"
+                              alt="设备内部结构"
+                              class="w-full h-auto">
+                        <div class="p-4 bg-light-gray">
+                            <p class="text-gray-400 text-sm">冷热饮品制造器内部结构示意图</p>
+                        </div>
+                    </div>
+                    <div class="rounded-xl overflow-hidden shadow-xl border border-gray-800 card-hover">
+                        <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/b12beb5472384a6cb8be44f505454d81.jpg~tplv-a9rns2rl98-24:720:720.image?rcl=20251013183804EA7582557CCBA2E60E0C&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1760956685&x-signature=qSdsU6%2FUT%2FhaqJzX4gcRg9kpEW4%3D"
+                              alt="工作原理图示"
+                              class="w-full h-auto">
+                        <div class="p-4 bg-light-gray">
+                            <p class="text-gray-400 text-sm">饮品温度控制工作原理</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 产品特点 -->
+    <section id="features" class="py-20 bg-dark-gray relative">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">产品特点</h2>
+                <div class="section-divider bg-gradient-to-r from-primary to-secondary"></div>
+                <p class="text-gray-500 max-w-2xl mx-auto">精心设计的功能特点，满足您的各种饮品温度需求</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="glass-effect p-6 rounded-xl card-hover">
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-5">
+                        <i class="fa fa-thermometer-half text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">冷热双效</h3>
+                    <p class="text-gray-500">一台设备满足冷热两种饮品需求，四季适用，无需额外设备，节省空间与成本</p>
+                </div>
+
+                <div class="glass-effect p-6 rounded-xl card-hover">
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-5">
+                        <i class="fa fa-sliders text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">精准控温</h3>
+                    <p class="text-gray-500">制热三挡调节，制冷强效稳定，满足不同饮品最佳温度需求，带来专业体验</p>
+                </div>
+
+                <div class="glass-effect p-6 rounded-xl card-hover">
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-5">
+                        <i class="fa fa-bolt text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">快速响应</h3>
+                    <p class="text-gray-500">高效温度调节技术，无需长时间等待，即刻享受适宜温度饮品，提升生活品质</p>
+                </div>
+
+                <div class="glass-effect p-6 rounded-xl card-hover">
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-5">
+                        <i class="fa fa-leaf text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">环保设计</h3>
+                    <p class="text-gray-500">采用环保材料与技术，使用过程无有害物质产生，绿色安全，健康环保</p>
+                </div>
+
+                <div class="glass-effect p-6 rounded-xl card-hover">
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-5">
+                        <i class="fa fa-compress text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">便携设计</h3>
+                    <p class="text-gray-500">体积小巧，重量轻，比传统设备更便于携带和存放，随时随地制作理想温度饮品</p>
+                </div>
+
+                <div class="glass-effect p-6 rounded-xl card-hover">
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-5">
+                        <i class="fa fa-lightbulb-o text-primary text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">智能操作</h3>
+                    <p class="text-gray-500">一键切换模式，操作简单直观，无需复杂设置，老人小孩都能轻松制作理想饮品</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 使用方法 -->
+    <section id="usage" class="py-20 bg-dark relative">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">使用方法</h2>
+                <div class="section-divider bg-gradient-to-r from-primary to-secondary"></div>
+                <p class="text-gray-500 max-w-2xl mx-auto">简单几步，即可享受精准控温的理想饮品体验</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-12">
+                <div class="lg:w-1/2">
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-xl blur-2xl"></div>
+                        <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/c521d4dbe337483abdaac3e8988ab162.jpg~tplv-a9rns2rl98-24:720:720.image?rcl=20251013183804EA7582557CCBA2E60E0C&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1760956685&x-signature=PmCIzED%2B1UE4GPKFckaQXI8rrQY%3D"
+                              alt="设备使用示意图"
+                              class="rounded-xl shadow-xl w-full relative z-10">
+                    </div>
+                </div>
+
+                <div class="lg:w-1/2">
+                    <div class="glass-effect p-6 rounded-xl mb-8 card-hover">
+                        <h3 class="text-xl font-semibold text-white mb-5 flex items-center">
+                            <i class="fa fa-info-circle text-primary mr-3"></i>
+                            基本操作
+                        </h3>
+                        <p class="text-gray-400 mb-5">将饮品倒入铜杯中，根据需求选择模式：</p>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center mr-3 mt-0.5 flex-shrink-0">
+                                    <i class="fa fa-snowflake-o text-primary"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-white">制冷模式</h4>
+                                    <p class="text-gray-500 text-sm">打开制冷开关，设备自动开始降温过程，指示灯变为蓝色，适合制作冰爽饮品</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <div class="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center mr-3 mt-0.5 flex-shrink-0">
+                                    <i class="fa fa-fire text-secondary"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-white">制热模式</h4>
+                                    <p class="text-gray-500 text-sm">打开制热开关并长按按钮启动，短按按钮切换温度挡位，指示灯变为红色，适合制作温热饮品</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-effect p-6 rounded-xl card-hover">
+                        <h3 class="text-xl font-semibold text-white mb-5 flex items-center">
+                            <i class="fa fa-thermometer text-primary mr-3"></i>
+                            制热挡位说明
+                        </h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="w-3 h-3 bg-secondary rounded-full mt-1.5 mr-3"></span>
+                                <div>
+                                    <h4 class="font-medium text-white">高温挡（100%功率）</h4>
+                                    <p class="text-gray-500 text-sm">适合冬季制作热饮，可达55℃，指示灯显示红色常亮，适合热咖啡、热牛奶等</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="w-3 h-3 bg-primary rounded-full mt-1.5 mr-3"></span>
+                                <div>
+                                    <h4 class="font-medium text-white">中温挡（75%功率）</h4>
+                                    <p class="text-gray-500 text-sm">适合制作温饮，约45℃，指示灯显示蓝色常亮，适合温牛奶、蜂蜜水等</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="w-3 h-3 bg-green-500 rounded-full mt-1.5 mr-3"></span>
+                                <div>
+                                    <h4 class="font-medium text-white">保温挡（50%功率）</h4>
+                                    <p class="text-gray-500 text-sm">适合饮品保温，约35℃，指示灯显示绿色常亮，适合婴儿奶粉、养生茶等</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 适用人群 -->
+    <section class="py-20 bg-dark-gray relative">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">适用人群</h2>
+                <div class="section-divider bg-gradient-to-r from-primary to-secondary"></div>
+                <p class="text-gray-500 max-w-2xl mx-auto">无论是工作还是生活，都能为您带来便捷的饮品温度控制体验</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-effect p-6 rounded-xl flex gap-5 card-hover">
+                    <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <i class="fa fa-users text-primary text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-white mb-2">户外工作者</h3>
+                        <p class="text-gray-500">高温环境作业人员可快速制作低温饮品，缓解炎热，提升工作效率</p>
+                    </div>
+                </div>
+
+                <div class="glass-effect p-6 rounded-xl flex gap-5 card-hover">
+                    <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <i class="fa fa-briefcase text-primary text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-white mb-2">办公人群</h3>
+                        <p class="text-gray-500">办公室内随时制作适宜温度饮品，提升工作体验，无需等待饮水机</p>
+                    </div>
+                </div>
+
+                <div class="glass-effect p-6 rounded-xl flex gap-5 card-hover">
+                    <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <i class="fa fa-cutlery text-primary text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-white mb-2">饮品爱好者</h3>
+                        <p class="text-gray-500">精准控制饮品温度，享受最佳口感，无需稀释饮品影响风味，提升品鉴体验</p>
+                    </div>
+                </div>
+
+                <div class="glass-effect p-6 rounded-xl flex gap-5 card-hover">
+                    <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <i class="fa fa-heartbeat text-primary text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-white mb-2">特殊需求群体</h3>
+                        <p class="text-gray-500">为老人、儿童等提供适宜温度饮品，保障饮用安全，贴心呵护健康</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section id="contact" class="py-20 bg-dark relative">
+        <div class="absolute top-0 left-0 w-full h-20 bg-gradient-to-b from-dark-gray to-transparent"></div>
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">联系我们</h2>
+                <div class="section-divider bg-gradient-to-r from-primary to-secondary"></div>
+                <p class="text-gray-500 max-w-2xl mx-auto">如有冷热饮品制造器合作意向或创意建议，欢迎通过以下方式联系我们</p>
+            </div>
+
+            <div class="max-w-2xl mx-auto glass-effect p-8 rounded-xl shadow-xl">
+                <p class="text-center text-gray-400 mb-8">
+                    我们期待听到您的声音，无论是产品咨询、合作洽谈还是技术交流
+                </p>
+
+                <div class="flex flex-col md:flex-row justify-center gap-4 mb-10">
+                    <a href="mailto:linsichengduoi@outlook.com" class="flex items-center justify-center gap-3 p-3 border border-gray-700 text-gray-300 rounded-lg hover:border-primary hover:text-primary transition-all duration-300 btn-pop">
+                        <i class="fa fa-envelope"></i>
+                        <span>linsichengduoi@outlook.com</span>
+                    </a>
+                    <a href="mailto:linsicheng0313@gmail.com" class="flex items-center justify-center gap-3 p-3 border border-gray-700 text-gray-300 rounded-lg hover:border-primary hover:text-primary transition-all duration-300 btn-pop">
+                        <i class="fa fa-envelope"></i>
+                        <span>linsicheng0313@gmail.com</span>
+                    </a>
+                </div>
+
+                <div class="text-center pt-6 border-t border-gray-800">
+                    <p class="text-gray-500">作者：林思成</p>
+                    <p class="text-gray-600 text-sm mt-2">© 2025 冷热饮品制造器 版权所有 | 原创设计 请勿抄袭</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark-gray border-t border-gray-800 py-10">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-2 mb-6 md:mb-0 group">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center transition-transform duration-500 group-hover:rotate-12">
+                        <i class="fa fa-tint text-white text-sm"></i>
+                    </div>
+                    <span class="text-lg font-bold text-white">冷热饮品制造器</span>
+                </div>
+                
+                <div class="flex flex-wrap justify-center gap-x-8 gap-y-3 mb-6 md:mb-0">
+                    <a href="#intro" class="text-gray-500 hover:text-primary transition-colors duration-300">产品简介</a>
+                    <a href="#technology" class="text-gray-500 hover:text-primary transition-colors duration-300">核心技术</a>
+                    <a href="#features" class="text-gray-500 hover:text-primary transition-colors duration-300">产品特点</a>
+                    <a href="#usage" class="text-gray-500 hover:text-primary transition-colors duration-300">使用方法</a>
+                    <a href="#contact" class="text-gray-500 hover:text-primary transition-colors duration-300">联系我们</a>
+                </div>
+                
+                <div class="text-gray-600 text-sm">
+                    © 2025 冷热饮品制造器 版权所有
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- AI客服 -->
+    <div id="ai-chat-widget" class="fixed bottom-8 right-8 z-50 flex flex-col h-[500px] w-[350px] glass-effect rounded-xl shadow-2xl overflow-hidden transition-all duration-300 transform translate-y-[calc(100%-60px)]">
+        <!-- 客服头部 -->
+        <div class="p-4 border-b border-gray-800 flex justify-between items-center cursor-pointer" id="chat-header">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center">
+                    <i class="fa fa-comments text-white"></i>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-white">AI客服</h3>
+                    <p class="text-xs text-gray-500">有什么可以帮助您的？</p>
+                </div>
+            </div>
+            <button id="close-chat" class="text-gray-500 hover:text-white transition-colors">
+                <i class="fa fa-times"></i>
+            </button>
+        </div>
+        
+        <!-- 聊天内容区域 -->
+        <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center flex-shrink-0">
+                    <i class="fa fa-robot text-white text-sm"></i>
+                </div>
+                <div class="max-w-[80%]">
+                    <div class="chat-bubble-bot p-3 text-sm">
+                        您好！我是由林思成开发培育的冷热饮品制造器的AI客服，很高兴为您服务。请问您有什么关于产品的问题吗？我可以为您介绍功能、使用方法、技术参数等信息
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 图片上传区域 -->
+        <div class="px-4 py-2 border-t border-gray-800">
+            <label for="image-upload" class="text-primary text-sm cursor-pointer hover:text-primary/80 transition-colors">
+                <i class="fa fa-picture-o mr-1"></i> 上传图片
+            </label>
+            <input type="file" id="image-upload" accept="image/*" class="hidden" />
+            <div id="upload-preview-container" class="mt-2 hidden">
+                <img id="upload-preview" class="upload-preview rounded-lg" alt="预览图" />
+                <button id="remove-image" class="text-red-500 text-xs mt-1 hover:underline">移除图片</button>
+            </div>
+        </div>
+        
+        <!-- 常见问题快捷按钮 -->
+        <div class="px-4 py-3 border-t border-gray-800 bg-medium-gray">
+            <p class="text-xs text-gray-500 mb-2">常见问题：</p>
+            <div class="flex flex-wrap gap-2">
+                <button class="faq-item text-xs bg-light-gray hover:bg-primary/10 px-3 py-1 rounded-full text-gray-300">
+                    功率是多少？
+                </button>
+                <button class="faq-item text-xs bg-light-gray hover:bg-primary/10 px-3 py-1 rounded-full text-gray-300">
+                    如何切换模式？
+                </button>
+                <button class="faq-item text-xs bg-light-gray hover:bg-primary/10 px-3 py-1 rounded-full text-gray-300">
+                    温度范围？
+                </button>
+            </div>
+        </div>
+        
+        <!-- 输入区域 -->
+        <div class="p-4 border-t border-gray-800">
+            <form id="chat-form" class="flex gap-2">
+                <input type="text" id="user-input" placeholder="请输入您的问题..." 
+                       class="flex-1 bg-dark border border-gray-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-primary transition-colors">
+                <button type="submit" class="bg-primary hover:bg-primary/80 text-white rounded-lg px-4 transition-colors">
+                    <i class="fa fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+        
+        <!-- 客服图标（收起时显示） -->
+        <div id="chat-icon" class="absolute bottom-0 right-0 w-12 h-12 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center shadow-lg cursor-pointer">
+            <i class="fa fa-comments text-white"></i>
+        </div>
+    </div>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 bg-gradient-to-r from-primary to-secondary text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg opacity-0 invisible transition-all duration-300 z-50 transform hover:scale-110">
+        <i class="fa fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // 导航栏滚动效果
+        const navbar = document.getElementById('navbar');
+        const backToTopButton = document.getElementById('back-to-top');
+        
+        window.addEventListener('scroll', () => {
+            // 导航栏背景变化
+            if (window.scrollY > 50) {
+                navbar.classList.add('glass-effect', 'shadow-md', 'py-3');
+                navbar.classList.remove('py-4');
+            } else {
+                navbar.classList.remove('glass-effect', 'shadow-md', 'py-3');
+                navbar.classList.add('py-4');
+            }
+            
+            // 返回顶部按钮显示/隐藏
+            if (window.scrollY > 500) {
+                backToTopButton.classList.remove('opacity-0', 'invisible');
+                backToTopButton.classList.add('opacity-100', 'visible');
+            } else {
+                backToTopButton.classList.remove('opacity-100', 'visible');
+                backToTopButton.classList.add('opacity-0', 'invisible');
+            }
+        });
+        
+        // 返回顶部功能
+        backToTopButton.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+        
+        // 移动端菜单
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        let menuOpen = false;
+        
+        menuToggle.addEventListener('click', () => {
+            if (menuOpen) {
+                // 关闭菜单
+                mobileMenu.classList.remove('opacity-100', 'visible', 'translate-y-0', 'pointer-events-auto');
+                mobileMenu.classList.add('opacity-0', 'invisible', '-translate-y-4', 'pointer-events-none');
+                menuToggle.innerHTML = '<i class="fa fa-bars text-xl transition-transform duration-300"></i>';
+            } else {
+                // 打开菜单
+                mobileMenu.classList.remove('opacity-0', 'invisible', '-translate-y-4', 'pointer-events-none');
+                mobileMenu.classList.add('opacity-100', 'visible', 'translate-y-0', 'pointer-events-auto');
+                menuToggle.innerHTML = '<i class="fa fa-times text-xl transition-transform duration-300"></i>';
+            }
+            menuOpen = !menuOpen;
+        });
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    // 关闭移动菜单（如果打开）
+                    if (menuOpen) {
+                        mobileMenu.classList.remove('opacity-100', 'visible', 'translate-y-0', 'pointer-events-auto');
+                        mobileMenu.classList.add('opacity-0', 'invisible', '-translate-y-4', 'pointer-events-none');
+                        menuToggle.innerHTML = '<i class="fa fa-bars text-xl"></i>';
+                        menuOpen = false;
+                    }
+                    
+                    // 滚动到目标位置
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // AI客服功能
+        const chatWidget = document.getElementById('ai-chat-widget');
+        const chatHeader = document.getElementById('chat-header');
+        const chatIcon = document.getElementById('chat-icon');
+        const closeChat = document.getElementById('close-chat');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const chatMessages = document.getElementById('chat-messages');
+        const imageUpload = document.getElementById('image-upload');
+        const uploadPreview = document.getElementById('upload-preview');
+        const uploadPreviewContainer = document.getElementById('upload-preview-container');
+        const removeImage = document.getElementById('remove-image');
+        let chatOpen = false;
+        let uploadedImage = null;
+        
+        // 客服窗口展开/收起
+        function toggleChat() {
+            if (chatOpen) {
+                chatWidget.classList.add('translate-y-[calc(100%-60px)]');
+                chatWidget.classList.remove('translate-y-0');
+            } else {
+                chatWidget.classList.remove('translate-y-[calc(100%-60px)]');
+                chatWidget.classList.add('translate-y-0');
+            }
+            chatOpen = !chatOpen;
+        }
+        
+        chatHeader.addEventListener('click', toggleChat);
+        chatIcon.addEventListener('click', toggleChat);
+        closeChat.addEventListener('click', toggleChat);
+        
+        // 图片上传功能
+        imageUpload.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    uploadPreview.src = e.target.result;
+                    uploadPreviewContainer.classList.remove('hidden');
+                    uploadedImage = e.target.result;
+                }
+                
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+        
+        // 移除图片
+        removeImage.addEventListener('click', function() {
+            uploadPreview.src = '';
+            uploadPreviewContainer.classList.add('hidden');
+            imageUpload.value = '';
+            uploadedImage = null;
+        });
+        
+        // 常见问题快捷按钮
+        document.querySelectorAll('.faq-item').forEach(item => {
+            item.addEventListener('click', function() {
+                sendMessage(this.textContent.trim());
+            });
+        });
+        
+        // 产品知识库 - 用于AI回答的基础数据
+        const productKnowledge = {
+            name: "冷热饮品制造器",
+            description: "一款集制冷与制热功能于一体的创新设备，采用先进的半导体制冷制热技术，为用户提供即时的饮品温度解决方案。",
+            power: "65W 24V 6A，配备240V转24V电源适配器",
+            cooling: "制冷片最低可达-20℃，可将饮品冷却至零下",
+            heating: "三挡温度调节，最高可达55℃",
+            features: [
+                "冷热双效：一台设备满足冷热两种饮品需求",
+                "精准控温：制热三挡调节，制冷强效稳定",
+                "快速响应：高效温度调节技术，无需长时间等待",
+                "环保设计：采用环保材料与技术，无有害物质产生",
+                "便携设计：体积小巧，重量轻，便于携带和存放",
+                "智能操作：一键切换模式，操作简单直观"
+            ],
+            usage: {
+                cooling: "打开制冷开关，设备自动开始降温过程，指示灯变为蓝色，适合制作冰爽饮品",
+                heating: "打开制热开关并长按按钮启动，短按按钮切换温度挡位，指示灯变为红色，适合制作温热饮品",
+                temperatureLevels: [
+                    "高温挡（100%功率）：适合冬季制作热饮，可达55℃，指示灯显示红色常亮，适合热咖啡、热牛奶等",
+                    "中温挡（75%功率）：适合制作温饮，约45℃，指示灯显示蓝色常亮，适合温牛奶、蜂蜜水等",
+                    "保温挡（50%功率）：适合饮品保温，约35℃，指示灯显示绿色常亮，适合婴儿奶粉、养生茶等"
+                ]
+            },
+            technology: "采用先进的半导体制冷技术，配合高效散热系统，通过铜质传导杯体确保温度均匀分布。双风扇散热系统确保设备长时间稳定运行。",
+            applicablePeople: [
+                "户外工作者：高温环境作业人员可快速制作低温饮品",
+                "办公人群：办公室内随时制作适宜温度饮品",
+                "饮品爱好者：精准控制饮品温度，享受最佳口感",
+                "特殊需求群体：为老人、儿童等提供适宜温度饮品"
+            ],
+            copyright: "林思成原创作品，2025年版权所有"
+        };
+        
+        // 调用Deepseek API的函数
+        async function callDeepseekAPI(userMessage, imageData = null) {
+            const apiKey = 'sk-fa4414a3f7e141568f7e8b15a59414ef';
+            const apiUrl = 'https://api.deepseek.com/v1/chat/completions';
+            
+            try {
+                // 构建消息数组
+                const messages = [
+                    {
+                        role: 'system',
+                        content: `你是冷热饮品制造器的专业AI客服，回答必须简洁，不超过50字。基于以下信息回答：
+
+产品信息：
+- 名称：${productKnowledge.name}
+- 描述：${productKnowledge.description}
+- 电源：${productKnowledge.power}
+- 制冷：${productKnowledge.cooling}
+- 制热：${productKnowledge.heating}
+- 特点：${productKnowledge.features.join('；')}
+- 使用：制冷${productKnowledge.usage.cooling}；制热${productKnowledge.usage.heating}
+- 技术：${productKnowledge.technology}
+
+回答规则：
+1. 只回答与产品相关问题
+2. 回答简洁，不超过50字
+3. 无法回答时，建议联系客服邮箱`
+                    },
+                    {
+                        role: 'user',
+                        content: userMessage
+                    }
+                ];
+                
+                // 如果有图片，添加图片信息
+                if (imageData) {
+                    messages[1].content += "\n用户还上传了一张图片作为参考。";
+                }
+                
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: 'deepseek-chat',
+                        messages: messages
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // 检查API返回是否有错误
+                if (!response.ok) {
+                    throw new Error(data.error?.message || `API请求失败，状态码: ${response.status}`);
+                }
+                
+                // 确保回答不超过50字
+                let aiResponse = data.choices[0].message.content;
+                if (aiResponse.length > 50) {
+                    aiResponse = aiResponse.substring(0, 47) + "...";
+                }
+                
+                return aiResponse;
+            } catch (error) {
+                console.error('API调用错误:', error);
+                return `抱歉，获取回答失败。请联系linsichengduoi@outlook.com`;
+            }
+        }
+        
+        // 发送消息函数
+        async function sendMessage(message, imageData = null) {
+            if (!message.trim() && !imageData) return;
+            
+            // 添加用户消息到聊天窗口
+            let userMessageHTML = `
+                <div class="flex items-start gap-3 justify-end">
+                    <div class="max-w-[80%]">
+                        <div class="chat-bubble-user p-3 text-sm">
+                            ${message}
+                        </div>
+            `;
+            
+            // 如果有图片，添加图片预览
+            if (imageData) {
+                userMessageHTML += `
+                    <div class="mt-2">
+                        <img src="${imageData}" class="upload-preview rounded-lg" alt="用户上传的图片" />
+                    </div>
+                `;
+            }
+            
+            userMessageHTML += `
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center flex-shrink-0">
+                        <i class="fa fa-user text-white text-sm"></i>
+                    </div>
+                </div>
+            `;
+            
+            chatMessages.insertAdjacentHTML('beforeend', userMessageHTML);
+            
+            // 清空输入框和图片
+            userInput.value = '';
+            if (imageData) {
+                uploadPreview.src = '';
+                uploadPreviewContainer.classList.add('hidden');
+                imageUpload.value = '';
+                uploadedImage = null;
+            }
+            
+            // 滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // 显示正在输入状态
+            const typingHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center flex-shrink-0">
+                        <i class="fa fa-robot text-white text-sm"></i>
+                    </div>
+                    <div class="max-w-[80%]">
+                        <div class="chat-bubble-bot p-3 text-sm">
+                            <div class="typing-indicator">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatMessages.insertAdjacentHTML('beforeend', typingHTML);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            try {
+                // 调用Deepseek API获取回答
+                const aiResponse = await callDeepseekAPI(message, imageData);
+                
+                // 移除正在输入状态
+                const typingElement = chatMessages.lastElementChild;
+                if (typingElement) {
+                    chatMessages.removeChild(typingElement);
+                }
+                
+                // 添加AI回答到聊天窗口
+                const aiMessageHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center flex-shrink-0">
+                            <i class="fa fa-robot text-white text-sm"></i>
+                        </div>
+                        <div class="max-w-[80%]">
+                            <div class="chat-bubble-bot p-3 text-sm">
+                                ${aiResponse}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                chatMessages.insertAdjacentHTML('beforeend', aiMessageHTML);
+                
+                // 滚动到底部
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            } catch (error) {
+                console.error('发送消息错误:', error);
+                // 移除正在输入状态
+                const typingElement = chatMessages.lastElementChild;
+                if (typingElement) {
+                    chatMessages.removeChild(typingElement);
+                }
+                
+                // 显示错误消息
+                const errorMessageHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center flex-shrink-0">
+                            <i class="fa fa-robot text-white text-sm"></i>
+                        </div>
+                        <div class="max-w-[80%]">
+                            <div class="chat-bubble-bot p-3 text-sm text-red-400">
+                                抱歉，处理请求时出错，请稍后再试。
+                            </div>
+                        </div>
+                    </div>
+                `;
+                chatMessages.insertAdjacentHTML('beforeend', errorMessageHTML);
+            }
+        }
+        
+        // 表单提交事件
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            sendMessage(userInput.value, uploadedImage);
+        });
+        
+        // 按Enter发送消息
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage(userInput.value, uploadedImage);
+            }
+        });
+    </script>
+</body>
+</html>
